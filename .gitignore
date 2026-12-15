@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+config.json
+geocache.json
+.streamlit/secrets.toml
+trabajos.csv

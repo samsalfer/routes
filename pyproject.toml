@@ -1,0 +1,11 @@
+[project]
+name = "rutas"
+version = "0.1.0"
+description = "Optimización sencilla de rutas con tiempos de trabajo corto y largo"
+requires-python = ">=3.10"
+dependencies = [
+    "ortools",
+    "pandas",
+    "requests",
+    "streamlit",
+]
