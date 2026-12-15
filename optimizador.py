@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 
 PENALIZACION_SIN_ASIGNAR = 1_000_000
-PESO_EQUILIBRIO = 100
 
 
 @dataclass
@@ -31,7 +30,10 @@ def optimizar(
     """Reparte los nodos 1..n entre los trabajadores, que salen del nodo 0.
 
     El tiempo de cada tramo es el trabajo en el origen más el viaje al destino.
-    Se equilibra la carga minimizando la jornada más larga. Si algún trabajo no
+    Se minimiza el tiempo total de todos los trabajadores (como el tiempo de
+    trabajo es fijo, en la práctica se minimiza el tiempo de desplazamiento),
+    sin que ninguna ruta pase de la jornada. No se igualan las jornadas: puede
+    que un trabajador acabe antes que otro o que no salga. Si algún trabajo no
     cabe en ninguna jornada se deja sin asignar en lugar de fallar.
     """
     manager = pywrapcp.RoutingIndexManager(len(matriz), n_trabajadores, 0)
@@ -47,7 +49,6 @@ def optimizar(
     routing.SetArcCostEvaluatorOfAllVehicles(cb)
     routing.AddDimension(cb, 0, jornada, True, "Tiempo")
     dim = routing.GetDimensionOrDie("Tiempo")
-    dim.SetGlobalSpanCostCoefficient(PESO_EQUILIBRIO)
 
     for nodo in range(1, len(matriz)):
         routing.AddDisjunction([manager.NodeToIndex(nodo)], PENALIZACION_SIN_ASIGNAR)
